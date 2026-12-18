@@ -1,3 +1,5 @@
+
+
 pipeline {
     agent any
 
@@ -34,14 +36,15 @@ pipeline {
                 script {
                     def scannerHome = tool 'SonarScanner'
                     withSonarQubeEnv('SonarCloud') {
-                    withEnv(['SONAR_SCANNER_JAVA_OPTS=-Xmx512m']) {
-                        sh """
-                        ${scannerHome}/bin/sonar-scanner \
-                        -Dsonar.projectKey=lighacu_villa-devsecops \
-                        -Dsonar.organization=lighacu \
-                        -Dsonar.sources=. \
-                        -Dsonar.python.version=3.14
-                        """
+                        withEnv(['SONAR_SCANNER_JAVA_OPTS=-Xmx512m']) {
+                            sh """
+                            ${scannerHome}/bin/sonar-scanner \
+                            -Dsonar.projectKey=lighacu_villa-devsecops \
+                            -Dsonar.organization=lighacu \
+                            -Dsonar.sources=. \
+                            -Dsonar.python.version=3.14
+                            """
+                        }
                     }
                 }
             }
@@ -54,3 +57,4 @@ pipeline {
         }
     }
 }
+
