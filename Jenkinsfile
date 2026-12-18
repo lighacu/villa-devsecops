@@ -1,0 +1,56 @@
+pipeline {
+    agent any
+
+    tools {
+        sonarQubeScanner 'SonarScanner'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                sh 'python3 -m venv venv || true'
+                sh 'venv/bin/pip install -r requirements.txt'
+                sh 'venv/bin/pip install pip-audit'
+            }
+        }
+
+        stage('Django System Check') {
+            steps {
+                sh 'venv/bin/python manage.py check'
+            }
+        }
+
+        stage('Dependency Scan') {
+            steps {
+                sh 'mkdir -p reports'
+                sh 'venv/bin/pip-audit -r requirements.txt -f json -o reports/pip-audit.json || true'
+            }
+        }
+
+        stage('SonarQube SAST') {
+            steps {
+                withSonarQubeEnv('SonarCloud') {
+                    sh '''
+                    sonar-scanner \
+                    -Dsonar.projectKey=lighacu_villa-devsecops \
+                    -Dsonar.organization=lighacu \
+                    -Dsonar.sources=. \
+                    -Dsonar.python.version=3.14
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
+        }
+    }
+}
