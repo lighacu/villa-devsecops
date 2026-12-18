@@ -1,10 +1,6 @@
 pipeline {
     agent any
 
-    tools {
-        sonarRunner 'SonarScanner'
-    }
-
     stages {
         stage('Checkout') {
             steps {
@@ -35,14 +31,17 @@ pipeline {
 
         stage('SonarQube SAST') {
             steps {
-                withSonarQubeEnv('SonarCloud') {
-                    sh '''
-                    sonar-scanner \
-                    -Dsonar.projectKey=lighacu_villa-devsecops \
-                    -Dsonar.organization=lighacu \
-                    -Dsonar.sources=. \
-                    -Dsonar.python.version=3.14
-                    '''
+                script {
+                    def scannerHome = tool 'SonarScanner'
+                    withSonarQubeEnv('SonarCloud') {
+                        sh """
+                        ${scannerHome}/bin/sonar-scanner \
+                        -Dsonar.projectKey=lighacu_villa-devsecops \
+                        -Dsonar.organization=lighacu \
+                        -Dsonar.sources=. \
+                        -Dsonar.python.version=3.14
+                        """
+                    }
                 }
             }
         }
