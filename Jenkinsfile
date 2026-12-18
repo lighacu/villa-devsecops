@@ -34,6 +34,7 @@ pipeline {
                 script {
                     def scannerHome = tool 'SonarScanner'
                     withSonarQubeEnv('SonarCloud') {
+                    withEnv(['SONAR_SCANNER_JAVA_OPTS=-Xmx512m']) {
                         sh """
                         ${scannerHome}/bin/sonar-scanner \
                         -Dsonar.projectKey=lighacu_villa-devsecops \
