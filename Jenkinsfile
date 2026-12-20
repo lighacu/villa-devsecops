@@ -43,7 +43,9 @@ pipeline {
                             -Dsonar.organization=lighacu \
                             -Dsonar.sources=. \
                             -Dsonar.inclusions=**/*.py \
-                            -Dsonar.exclusions=venv/**,**/__pycache__/**,media/**,static/**,reports/**,db.sqlite3,**/migrations/** \
+                            -Dsonar.tests=. \
+                            -Dsonar.test.inclusions=**/tests.py \
+                            -Dsonar.exclusions=venv/**,**/__pycache__/**,media/**,static/**,reports/**,db.sqlite3,**/migrations/**,**/tests.py \
                             -Dsonar.python.version=3.14
                             """
                         }
